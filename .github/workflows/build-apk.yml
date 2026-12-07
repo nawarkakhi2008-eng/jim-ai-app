@@ -1,0 +1,49 @@
+name: Build JIM AI APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Cordova
+        run: npm install -g cordova
+
+      - name: Create Cordova Project
+        run: |
+          cordova create jim-ai-project com.nawarkh.jimai "JIM Aİ"
+          cd jim-ai-project
+          cordova platform add android
+
+      - name: Copy Web Files and App Icon
+        run: |
+          cp ../index.html jim-ai-project/www/index.html
+          if [ -f ../app-icon.png ]; then
+            mkdir -p jim-ai-project/res/icon/android
+            for size in 36 48 72 96 144 192; do
+              cp ../app-icon.png jim-ai-project/res/icon/android/icon-${size}.png
+            done
+          fi
+
+      - name: Build Debug APK
+        run: |
+          cd jim-ai-project
+          cordova build android
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jim-ai-apk
+          path: jim-ai-project/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          
