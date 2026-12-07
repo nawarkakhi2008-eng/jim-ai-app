@@ -15,24 +15,30 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
 
       - name: Install Cordova
         run: npm install -g cordova
 
       - name: Create Cordova Project
         run: |
-          cordova create jim-ai-project com.nawarkh.jimai "JIM Aİ"
+          cordova create jim-ai-project com.nawarkh.jimai "JIM AI"
           cd jim-ai-project
           cordova platform add android
 
       - name: Copy Web Files and App Icon
         run: |
-          cp ../index.html jim-ai-project/www/index.html
-          if [ -f ../app-icon.png ]; then
+          cp ./index.html jim-ai-project/www/index.html
+          if [ -f ./app-icon.png ]; then
             mkdir -p jim-ai-project/res/icon/android
             for size in 36 48 72 96 144 192; do
-              cp ../app-icon.png jim-ai-project/res/icon/android/icon-${size}.png
+              cp ./app-icon.png jim-ai-project/res/icon/android/icon-${size}.png
             done
           fi
 
